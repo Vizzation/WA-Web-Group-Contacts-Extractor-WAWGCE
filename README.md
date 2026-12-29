@@ -1,124 +1,172 @@
 # WA Web Group Contacts Extractor WAWGCE
 
-A Manifest V3 browser extension for selecting WhatsApp groups and exporting
-their participants to Excel (`.xlsx`) or VCard (`.vcf`) files.
+A Chrome/Chromium extension that extracts available contact information from
+selected regular WhatsApp group chats on WhatsApp Web and exports it to an
+Excel workbook or VCard file.
 
-The extension is designed for WhatsApp Web in Chromium-based browsers. The
-installation steps below cover Google Chrome and Microsoft Edge.
+**Current version:** 1.2.0
 
-## Features
+The extension is designed for Manifest V3 Chromium browsers, including:
 
-- Lists regular WhatsApp groups and their participant counts.
-- Search by group name and sort by name or participant count.
-- Select individual groups or select all groups currently shown by the search.
-- Includes group admins by default and marks admin status in the export.
-- Exports selected group participants as Excel or VCard.
-- Infers country/region names in English using bundled country-code data.
-- Generates the export in the browser; there is no extension account or export
-  service.
+- Google Chrome
+- Microsoft Edge
+- Brave
+- Opera
+- Vivaldi
+
+The installation steps below cover Google Chrome and Microsoft Edge. Other
+Chromium-based browsers may require compatibility testing.
+
+---
 
 ## Installation
 
-This repository is loaded as an unpacked extension:
+### Option 1: Install from Microsoft Edge Add-ons
 
-1. Download and extract this repository, or clone it.
-2. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
-3. Turn on **Developer mode**.
-4. Choose **Load unpacked**.
-5. Select the extension folder containing `manifest.json`.
+Install from the Edge Add-ons Store:
 
-The repository includes its bundled runtime files, so Node.js is not required
-to install and use the extension.
+👉 https://microsoftedge.microsoft.com/addons/detail/wa-group-contacts-extract/pkopoomjfajbmibjjdcjgmolkikhcfcj
+
+Click **Get** and follow the installation prompts. The store listing may be
+published separately from the GitHub release.
+
+### Option 2: Load an unpacked extension
+
+Download and extract the ZIP attached to the GitHub release, or clone this
+repository. Then follow the steps for your browser.
+
+#### Microsoft Edge
+
+1. Open:
+
+   ```
+   edge://extensions/
+   ```
+
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the extracted extension folder containing `manifest.json`.
+
+#### Google Chrome
+
+1. Open:
+
+   ```
+   chrome://extensions/
+   ```
+
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the extracted extension folder containing `manifest.json`.
+
+---
 
 ## Usage
 
-1. Open [WhatsApp Web](https://web.whatsapp.com/) and sign in.
-2. Open the extension from the browser toolbar.
-3. Wait for the group list and participant counts to load.
+1. Open WhatsApp Web:
+
+   https://web.whatsapp.com
+
+2. Sign in to your WhatsApp account.
+3. Click the extension icon in your browser toolbar. The extension loads your
+   regular groups automatically.
 4. Search or sort the list, then select the groups to export. **Select all
-   shown** selects only the groups currently visible after searching.
-5. Choose **Excel** or **VCard**, then choose **Export selected contacts**.
+   shown** selects only the groups visible in the current search.
+5. Choose **Excel** or **VCard**.
+6. Click **Export selected contacts**.
 
-Use **Refresh** in the group list to reload the groups. A group can still be
-selected and exported when its participant count is unavailable.
+Group admins are included automatically and marked in the exported file. Use
+**Refresh** in the group list to reload the groups.
 
-## Export contents
+---
 
-### Excel
+## Output
 
-The workbook includes available contact names and phone numbers, country
-calling codes and English country/region names, saved and public names, contact
-and business flags, group names, admin status, and group read/unread status.
-Phone numbers are included in formatted and digits-only forms. If WhatsApp does
-not provide a business flag, the export treats it as a regular (non-business)
-number.
+The extension creates one of these files in your browser's download location:
 
-The read/unread value describes the group's status in WhatsApp. It does not
-include message text or message history.
+- **Excel (`.xlsx`)** — one contact per row, with available names and phone
+  numbers, formatted and digits-only number forms, country calling code and
+  English country/region name, saved/public names, contact/business/blocked
+  flags, group, admin status, and group read/unread status.
+- **VCard (`.vcf`)** — one contact card per exported contact, with the name and
+  number plus country/region and group details where available. Admin and
+  read/unread status are included as custom VCard fields; some contact apps may
+  not display custom fields.
 
-### VCard
+The read/unread value describes the group's status in WhatsApp. It is not the
+last message text or message history. If WhatsApp does not provide a business
+flag, the Excel export assumes the number is not a business number.
 
-VCard exports include each contact's name and phone number, with country/region,
-group, admin, and read/unread information where available. Some contact apps
-may not display custom VCard fields.
+Excel already has one contact per row, so no transposing is needed to get a
+vertical list of contacts. CSV and JSON exports are not available.
 
-Export filenames include the group name when exporting one group. For multiple
-groups, the filename uses a selected-group count. Files are created as browser
-downloads on your device.
+Filenames include the selected group name when exporting one group. Exports of
+multiple groups use a count-based filename.
 
-## Privacy and local processing
+---
 
-- The extension uses only the `activeTab` and `scripting` permissions.
-- It runs its reader in the active WhatsApp Web tab after you open the popup.
+## Local Processing and Privacy
+
+- The extension uses only the `activeTab` and `scripting` permissions and runs
+  its reader in the active WhatsApp Web tab after you open the popup.
 - WA-JS, the spreadsheet library, and country-code data are bundled with the
-  extension; they are not downloaded from an export server at runtime.
-- The extension does not send exported contact data to an export service or
-  store the contact list in extension storage.
+  extension; they are not downloaded from an export service at runtime.
+- The extension processes the selected contacts in the browser. It does not
+  send the exported contact list to an export service or store it in extension
+  storage.
 - WA-JS Google Analytics is disabled before its bundle is injected, and its
   optional link-preview service list is empty. If a different WA-JS instance is
   already active with incompatible privacy settings, the extension stops
   rather than reusing it.
 
-“Local” describes the extension's processing and export. WhatsApp Web still
-communicates with WhatsApp's servers, and the extension requires an active,
-signed-in WhatsApp Web session.
+“Local” refers to the extension's processing and file generation. WhatsApp Web
+still communicates with WhatsApp's servers, and an active signed-in WhatsApp
+Web session is required.
 
-## Limitations
+---
 
-- Only regular groups are supported. Communities, direct chats, labels, and
-  country-filtered exports are not included.
-- Only Excel and VCard formats are offered; CSV and JSON are not supported.
+## Known Limitations
+
+- The extension exports regular groups only. Communities, direct chats, labels,
+  and country-filtered exports are not supported.
 - Participants without a usable phone number in WhatsApp's page data are
   omitted.
-- A group count may be unavailable if WhatsApp does not return it in time; this
-  does not prevent selecting the group for export.
+- A group can still be selected and exported when its participant count is
+  unavailable.
 - Country inference may be ambiguous for shared calling codes.
-- The current extension code does not impose a fixed 500-contact cap. The
-  results still depend on the participant data WhatsApp makes available.
+- The current code does not impose a fixed 500-contact export limit. The result
+  depends on the participant data WhatsApp makes available.
 - WhatsApp Web or WA-JS updates may change the page integration and require an
   extension update.
 
-## Development
+---
+
+## Development and Tests
 
 The generated WA-JS bundle is included. To regenerate it, install the pinned
-development dependency and run the vendor script:
+development dependency and run:
 
 ```sh
 npm ci
 npm run vendor:wa-js
 ```
 
-The bundled WA-JS license is in
+The bundled WA-JS license is included at
 [`vendor/WPPConnect-WA-JS-LICENSE.txt`](vendor/WPPConnect-WA-JS-LICENSE.txt).
 
-Run the test suite with Node.js:
+Run the tests with Node.js:
 
 ```sh
 node --test tests/export-utils.test.mjs tests/whatsapp-page-api.test.mjs tests/group-list-utils.test.mjs
 ```
 
-## Responsible use
+Contributions and pull requests are welcome.
 
-Export contact information only when you have a legitimate reason and the
-appropriate permission. Handle downloaded contact files carefully and follow
+---
+
+## Disclaimer
+
+This project is not affiliated with or endorsed by WhatsApp. Use it responsibly
+and only export or process contact information when you have an appropriate
+reason and permission. Handle downloaded contact files carefully and follow
 applicable privacy laws and WhatsApp's terms.
