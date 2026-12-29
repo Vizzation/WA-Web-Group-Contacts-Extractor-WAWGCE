@@ -1,168 +1,124 @@
-# WA Group Contacts Extractor
+# WA Web Group Contacts Extractor WAWGCE
 
-A simple Chrome/Chromium extension that extracts contact information from WhatsApp group chats on WhatsApp Web and exports the results to a CSV file.
+A Manifest V3 browser extension for selecting WhatsApp groups and exporting
+their participants to Excel (`.xlsx`) or VCard (`.vcf`) files.
 
-The included icons are placeholder assets and can be replaced with your own designs.
+The extension is designed for WhatsApp Web in Chromium-based browsers. The
+installation steps below cover Google Chrome and Microsoft Edge.
 
-This extension works with most Chromium-based browsers, including:
+## Features
 
-- Google Chrome
-- Microsoft Edge
-- Brave
-- Opera
-- Vivaldi
-
----
+- Lists regular WhatsApp groups and their participant counts.
+- Search by group name and sort by name or participant count.
+- Select individual groups or select all groups currently shown by the search.
+- Includes group admins by default and marks admin status in the export.
+- Exports selected group participants as Excel or VCard.
+- Infers country/region names in English using bundled country-code data.
+- Generates the export in the browser; there is no extension account or export
+  service.
 
 ## Installation
 
-### Option 1: Install from Microsoft Edge Add-ons
+This repository is loaded as an unpacked extension:
 
-Install directly from the Edge Add-ons Store:
+1. Download and extract this repository, or clone it.
+2. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
+3. Turn on **Developer mode**.
+4. Choose **Load unpacked**.
+5. Select the extension folder containing `manifest.json`.
 
-👉 https://microsoftedge.microsoft.com/addons/detail/wa-group-contacts-extract/pkopoomjfajbmibjjdcjgmolkikhcfcj
-
-Click **Get** and follow the installation prompts.
-
----
-
-### Option 2: Load Unpacked Extension
-
-#### Microsoft Edge
-
-1. Open:
-
-   ```
-   edge://extensions/
-   ```
-
-2. Enable **Developer Mode**.
-3. Click **Load Unpacked**.
-4. Select the folder containing this repository.
-5. The extension is now installed.
-
-#### Google Chrome
-
-1. Open:
-
-   ```
-   chrome://extensions/
-   ```
-
-2. Enable **Developer Mode**.
-3. Click **Load Unpacked**.
-4. Select the folder containing this repository.
-5. The extension is now installed.
-
----
+The repository includes its bundled runtime files, so Node.js is not required
+to install and use the extension.
 
 ## Usage
 
-### Extract Contacts
+1. Open [WhatsApp Web](https://web.whatsapp.com/) and sign in.
+2. Open the extension from the browser toolbar.
+3. Wait for the group list and participant counts to load.
+4. Search or sort the list, then select the groups to export. **Select all
+   shown** selects only the groups currently visible after searching.
+5. Choose **Excel** or **VCard**, then choose **Export selected contacts**.
 
-1. Open WhatsApp Web:
+Use **Refresh** in the group list to reload the groups. A group can still be
+selected and exported when its participant count is unavailable.
 
-   https://web.whatsapp.com
+## Export contents
 
-2. Log in to your WhatsApp account.
+### Excel
 
-3. Open the WhatsApp group from which you want to extract contacts.
+The workbook includes available contact names and phone numbers, country
+calling codes and English country/region names, saved and public names, contact
+and business flags, group names, admin status, and group read/unread status.
+Phone numbers are included in formatted and digits-only forms. If WhatsApp does
+not provide a business flag, the export treats it as a regular (non-business)
+number.
 
-4. Click the extension icon in your browser toolbar.
+The read/unread value describes the group's status in WhatsApp. It does not
+include message text or message history.
 
-5. Click **Extract Contacts**.
+### VCard
 
-6. A CSV file named:
+VCard exports include each contact's name and phone number, with country/region,
+group, admin, and read/unread information where available. Some contact apps
+may not display custom VCard fields.
 
-   ```
-   whatsapp_contacts.csv
-   ```
+Export filenames include the group name when exporting one group. For multiple
+groups, the filename uses a selected-group count. Files are created as browser
+downloads on your device.
 
-   will be downloaded.
+## Privacy and local processing
 
----
+- The extension uses only the `activeTab` and `scripting` permissions.
+- It runs its reader in the active WhatsApp Web tab after you open the popup.
+- WA-JS, the spreadsheet library, and country-code data are bundled with the
+  extension; they are not downloaded from an export server at runtime.
+- The extension does not send exported contact data to an export service or
+  store the contact list in extension storage.
+- WA-JS Google Analytics is disabled before its bundle is injected, and its
+  optional link-preview service list is empty. If a different WA-JS instance is
+  already active with incompatible privacy settings, the extension stops
+  rather than reusing it.
 
-## Converting Contacts into a Vertical List
+“Local” describes the extension's processing and export. WhatsApp Web still
+communicates with WhatsApp's servers, and the extension requires an active,
+signed-in WhatsApp Web session.
 
-The exported CSV contains contact data in a horizontal format. Follow the steps below to transpose the data into a vertical list.
+## Limitations
 
-### Microsoft Excel (Windows)
+- Only regular groups are supported. Communities, direct chats, labels, and
+  country-filtered exports are not included.
+- Only Excel and VCard formats are offered; CSV and JSON are not supported.
+- Participants without a usable phone number in WhatsApp's page data are
+  omitted.
+- A group count may be unavailable if WhatsApp does not return it in time; this
+  does not prevent selecting the group for export.
+- Country inference may be ambiguous for shared calling codes.
+- The current extension code does not impose a fixed 500-contact cap. The
+  results still depend on the participant data WhatsApp makes available.
+- WhatsApp Web or WA-JS updates may change the page integration and require an
+  extension update.
 
-1. Open the exported CSV file.
-2. Select **Row 2**.
-3. Press:
+## Development
 
-   ```
-   Ctrl + C
-   ```
+The generated WA-JS bundle is included. To regenerate it, install the pinned
+development dependency and run the vendor script:
 
-4. Select an empty cell.
-5. Press:
+```sh
+npm ci
+npm run vendor:wa-js
+```
 
-   ```
-   Alt + H, V, T
-   ```
+The bundled WA-JS license is in
+[`vendor/WPPConnect-WA-JS-LICENSE.txt`](vendor/WPPConnect-WA-JS-LICENSE.txt).
 
-6. Excel will transpose the row into a column.
+Run the test suite with Node.js:
 
----
+```sh
+node --test tests/export-utils.test.mjs tests/whatsapp-page-api.test.mjs tests/group-list-utils.test.mjs
+```
 
-### Microsoft Excel (macOS)
+## Responsible use
 
-#### Option 1: Menu Path
-
-1. Copy the row (`⌘ + C`).
-2. Select the destination cell.
-3. Navigate to:
-
-   ```
-   Edit → Paste Special → Transpose
-   ```
-
-#### Option 2: Right-Click Method
-
-1. Copy the row (`⌘ + C`).
-2. Right-click the destination cell.
-3. Select **Paste Special**.
-4. Enable **Transpose**.
-5. Confirm.
-
-#### Option 3: Ribbon Method
-
-1. Copy the row (`⌘ + C`).
-2. Select the destination cell.
-3. Open the **Home** tab.
-4. Click the arrow under **Paste**.
-5. Select **Transpose**.
-
----
-
-## Output
-
-After transposing the data, you will have a clean vertical list of contact numbers that can be imported into:
-
----
-## Known Limitation
-
-> ⚠️ **Current Issue**
->
-> The extension currently exports only the first **500 contacts** from a WhatsApp group.
->
-> Example:
->
-> - Group contains 500 contacts → All contacts export correctly.
-> - Group contains 800 contacts → Only the first 500 contacts export while the remaining 300 contacts are not included.
->
-> This is a known issue that has not yet been resolved.
-
-Contributions and pull requests are welcome.
-
----
-
-## Disclaimer
-
-This project was built primarily with the assistance of ChatGPT and other AI tools.
-
-Please use this extension responsibly and always respect the privacy and consent of others when collecting or processing contact information.
-
----
+Export contact information only when you have a legitimate reason and the
+appropriate permission. Handle downloaded contact files carefully and follow
+applicable privacy laws and WhatsApp's terms.

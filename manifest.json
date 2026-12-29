@@ -1,14 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "WA Group Contacts Extractor",
-  "version": "1.0",
-  "description": "Extract contacts from WhatsApp group chats.",
+  "name": "WA Web Group Contacts Extractor WAWGCE",
+  "version": "1.2.0",
+  "description": "Select WhatsApp groups and export contacts locally.",
   "permissions": ["activeTab", "scripting"],
-  "background": {
-    "service_worker": "background.js"
-  },
   "action": {
     "default_popup": "popup.html",
+    "default_title": "WA Web Group Contacts Extractor WAWGCE",
     "default_icon": {
       "16": "icon16.png",
       "48": "icon48.png",

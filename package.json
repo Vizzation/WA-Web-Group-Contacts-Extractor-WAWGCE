@@ -1,0 +1,11 @@
+{
+  "name": "wa-web-group-contacts-extractor-wawgce",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "vendor:wa-js": "node scripts/vendor-wa-js.mjs"
+  },
+  "devDependencies": {
+    "@wppconnect/wa-js": "4.8.6"
+  }
+}

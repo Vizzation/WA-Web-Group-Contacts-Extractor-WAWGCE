@@ -1,21 +1,332 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <title>WA Group Contacts Extractor</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WA Web Group Contacts Extractor WAWGCE</title>
   <style>
+    :root {
+      color-scheme: light;
+      font: 14px/1.4 system-ui, sans-serif;
+      color: #17212b;
+      background: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      width: 200px;
-      height: 100px;
+      margin: 0;
+      padding: 18px;
+      width: 420px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .list-title {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .group-summary {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #total {
+      color: #52616b;
+      font-size: 12px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .refresh {
+      display: inline-flex;
+      flex: 0 0 24px;
+      align-items: center;
       justify-content: center;
-      flex-direction: column;
+      width: 24px;
+      height: 24px;
+      padding: 3px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #087e64;
+      cursor: pointer;
+    }
+
+    .refresh:hover:not(:disabled) {
+      background: #e8f4f1;
+    }
+
+    .refresh:focus-visible {
+      outline: 2px solid #087e64;
+      outline-offset: 1px;
+    }
+
+    .refresh svg {
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .group-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .search-control {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      left: 9px;
+      width: 15px;
+      height: 15px;
+      color: #52616b;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .sort-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      color: #52616b;
+      font-size: 12px;
+    }
+
+    .group-controls input,
+    .group-controls select {
+      min-width: 0;
+      height: 30px;
+      border: 1px solid #d5dde3;
+      border-radius: 4px;
+      background: white;
+      color: #17212b;
+      font: inherit;
+    }
+
+    .group-controls input {
+      width: 100%;
+      padding: 4px 7px 4px 29px;
+    }
+
+    .group-controls select {
+      max-width: 130px;
+      padding: 4px;
+    }
+
+    .select-all,
+    .source-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 36px;
+      padding: 6px 10px;
+    }
+
+    .select-all {
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #d7dde1;
+      border-bottom: 0;
+      font-weight: 500;
+    }
+
+    .select-all-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .source-list {
+      max-height: 245px;
+      overflow-y: auto;
+      border: 1px solid #d7dde1;
+    }
+
+    .source-item {
+      border-bottom: 1px solid #edf0f2;
+      cursor: pointer;
+    }
+
+    .source-item:last-child {
+      border-bottom: 0;
+    }
+
+    .source-item:hover {
+      background: #f7faf9;
+    }
+
+    .source-item input,
+    .select-all input,
+    .format-option input {
+      accent-color: #168b70;
+    }
+
+    .source-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .source-count {
+      color: #52616b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    #empty {
+      display: none;
+      padding: 20px 12px;
+      border: 1px solid #d7dde1;
+      color: #52616b;
+      text-align: center;
+    }
+
+    .format-options {
+      display: flex;
+      gap: 10px;
+      margin: 6px 0 14px;
+    }
+
+    .format-option {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      border-radius: 5px;
+      background: #168b70;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .selection-summary {
+      margin: 0 0 6px;
+      color: #52616b;
+      font-size: 12px;
+    }
+
+    #status {
+      min-height: 20px;
+      margin-top: 9px;
+      color: #52616b;
+      font-size: 12px;
+    }
+
+    #status[data-kind="error"] {
+      color: #a32121;
+    }
+
+    #status[data-kind="warning"] {
+      color: #805600;
+    }
+
+    .privacy-note {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid #e6eaed;
+      color: #52616b;
+      font-size: 11px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <h1>Extractor</h1>
-  <button id="extract">Extract Contacts</button>
-  <script src="popup.js"></script>
+  <h1>WA Web Group Contacts Extractor WAWGCE</h1>
+
+  <section id="source-panel" aria-label="WhatsApp groups">
+    <div class="list-title">
+      <span id="list-title">Choose groups to export:</span>
+    </div>
+    <div class="group-controls">
+      <label class="search-control">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.75" stroke="currentColor" stroke-width="1.7"></circle>
+          <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+        <input id="group-search" type="search" aria-label="Search Group Name" placeholder="Search Group Name">
+      </label>
+      <label class="sort-control" for="group-sort">
+        Sort
+        <select id="group-sort">
+          <option value="name-asc">Name A-Z</option>
+          <option value="name-desc">Name Z-A</option>
+          <option value="members-desc">Most members</option>
+          <option value="members-asc">Fewest members</option>
+        </select>
+      </label>
+    </div>
+    <div class="select-all">
+      <label class="select-all-control" for="select-all">
+        <input id="select-all" type="checkbox">
+        <span>Select all shown</span>
+      </label>
+      <div class="group-summary">
+        <span id="total"></span>
+        <button id="refresh" class="refresh" type="button" aria-label="Refresh groups" title="Refresh groups">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14.9-4M5 3v4h4M4 13a8 8 0 0 0 14.9 4M19 21v-4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="source-list" class="source-list" role="group" aria-label="Available WhatsApp groups"></div>
+    <div id="empty"></div>
+  </section>
+
+  <div class="format-options" role="radiogroup" aria-label="Export format">
+    <label class="format-option">
+      <input type="radio" name="format" value="xlsx" checked>
+      Excel
+    </label>
+    <label class="format-option">
+      <input type="radio" name="format" value="vcf">
+      VCard
+    </label>
+  </div>
+
+  <div id="selection-summary" class="selection-summary" aria-live="polite">0 groups selected for export</div>
+  <button id="export" class="primary" disabled>Export selected contacts</button>
+  <div id="status" role="status" aria-live="polite">Loading your WhatsApp groups…</div>
+  <p class="privacy-note">Contact data is processed locally and is not sent to an export service.</p>
+
+  <script src="xlsx.full.min.js"></script>
+  <script src="country-codes.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
